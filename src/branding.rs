@@ -1,18 +1,19 @@
-//! Lite branding in one place. This private build is "Flectar Mail Lite";
-//! a publishable build later changes these constants (name, app id, icon,
-//! update channel) and the packaging files listed below, nothing else.
+//! Lite branding in one place. Public build name: "DjMail Lite" — a
+//! streamlined derivative of Flectar Mail, not produced, sponsored or
+//! supported by Flectar. Changing these constants (name, app id, icon,
+//! update channel) rebrands the build.
 //!
 //! Not yet centralized (stage 2 packaging): resources/*.desktop, platform/
 //! manifests, packaging/ scripts, app icon assets, autostart file names,
 //! default-email-app ids, agents endpoint names.
 
 /// Display name shown in window titles and About.
-pub(crate) const APP_NAME: &str = "Flectar Mail Lite";
+pub(crate) const APP_NAME: &str = "DjMail Lite";
 /// Reverse-DNS app id. Kept distinct from the official app so both can be
 /// installed side by side and data folders never mix.
-pub(crate) const APP_ID: &str = "com.flectar.mail.lite";
+pub(crate) const APP_ID: &str = "com.djmail.lite";
 /// Short name for folders and file names.
-pub(crate) const APP_SLUG: &str = "flectar-mail-lite";
+pub(crate) const APP_SLUG: &str = "djmail-lite";
 
 /// Lite's own online-update channel (stage 2 implements checking,
 /// downloading and replacing the portable package). The official update
@@ -20,13 +21,12 @@ pub(crate) const APP_SLUG: &str = "flectar-mail-lite";
 /// FLECTAR_UPDATE_CHECKS=github, which Lite builds never set, and its
 /// logic in updates.rs is kept for reuse here.
 pub(crate) mod update {
-    /// Where new Lite packages are looked for: a private WebDAV update
-    /// folder for now (no public release, no login download page), or
-    /// "github-release" once a publishable rename happens.
-    pub(crate) const CHANNEL_KIND: &str = "webdav";
-    /// Update source address, filled in from settings in stage 2; empty
-    /// means no source configured yet. Never hardcode credentials here.
-    pub(crate) const CHANNEL_URL: &str = "";
+    /// Where new DjMail Lite packages are looked for: the public
+    /// GitHub Release of the soft repository (latest only).
+    pub(crate) const CHANNEL_KIND: &str = "github-release";
+    /// Update source address. Never hardcode credentials here.
+    pub(crate) const CHANNEL_URL: &str =
+        "https://github.com/djbadboy-56959566-qq-com/soft/releases";
     /// Master switch for update checks.
     pub(crate) const ENABLED: bool = false;
 }

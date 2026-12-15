@@ -1,3 +1,14 @@
+# DjMail Lite
+
+DjMail Lite 是基于 [Flectar Mail](https://github.com/flectar/mail) 精简的邮箱客户端，
+非 Flectar 官方出品，也未获其赞助或支持。精简内容、项目状态和上游跟随记录见
+[docs/lite/](docs/lite/)。免安装包在
+[soft 仓库 Release](https://github.com/djbadboy-56959566-qq-com/soft/releases) 下载（只保留最新版）。
+
+以下为上游 Flectar Mail 的原始说明。
+
+---
+
 <div align="center">
   <img src="resources/app-icon/flectar-mail-masked.png" width="88" alt="Flectar Mail logo">
   <h1 align="center">

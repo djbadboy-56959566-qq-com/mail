@@ -36,7 +36,7 @@ assert_contains() {
   fi
 }
 
-assert_contains "$badging" "package: name='com.flectar.mail'" 'package identity'
+assert_contains "$badging" "package: name='com.djmail.lite'" 'package identity'
 if [[ -n "${FLECTAR_ANDROID_VERSION_NAME:-}" ]]; then
   assert_contains "$badging" "versionName='$FLECTAR_ANDROID_VERSION_NAME'" 'release version name'
 fi
