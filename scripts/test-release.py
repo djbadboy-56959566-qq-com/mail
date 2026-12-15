@@ -1229,7 +1229,8 @@ else:
             self.assertFalse((root / "rejected").exists())
         self.assertIn(stage_dxc.VERSION, stage_dxc.URL)
         workflow = (SCRIPTS.parent / ".github/workflows/native-platforms.yml").read_text()
-        self.assertIn("python scripts/stage-dxc.py $env:ARCH target/package/windows", workflow)
+        # Lite is CPU-render only: the GPU shader compiler is not staged.
+        self.assertNotIn("stage-dxc.py", workflow)
         notices = (SCRIPTS.parent / "THIRD_PARTY_NOTICES.md").read_text()
         self.assertIn(f"Microsoft.Direct3D.DXC {stage_dxc.VERSION}", notices)
 
