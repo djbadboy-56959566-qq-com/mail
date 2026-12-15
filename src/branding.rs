@@ -8,11 +8,14 @@
 //! default-email-app ids, agents endpoint names.
 
 /// Display name shown in window titles and About.
+#[allow(dead_code)] // read by packaging/title code paths per platform
 pub(crate) const APP_NAME: &str = "DjMail Lite";
 /// Reverse-DNS app id. Kept distinct from the official app so both can be
 /// installed side by side and data folders never mix.
+#[allow(dead_code)] // XDG id on Linux only
 pub(crate) const APP_ID: &str = "com.djmail.lite";
 /// Short name for folders and file names.
+#[allow(dead_code)]
 pub(crate) const APP_SLUG: &str = "djmail-lite";
 
 /// Lite's own online-update channel (stage 2 implements checking,
@@ -20,6 +23,7 @@ pub(crate) const APP_SLUG: &str = "djmail-lite";
 /// check stays off: it only runs in builds marked
 /// FLECTAR_UPDATE_CHECKS=github, which Lite builds never set, and its
 /// logic in updates.rs is kept for reuse here.
+#[allow(dead_code)] // stage 2 online update reads these
 pub(crate) mod update {
     /// Where new DjMail Lite packages are looked for: the public
     /// GitHub Release of the soft repository (latest only).

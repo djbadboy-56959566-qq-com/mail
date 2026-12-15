@@ -47,14 +47,6 @@ pub(crate) async fn preview(data: Vec<u8>, media: &str, name: &str) -> Result<Pr
         return Ok(Preview::Text(
             "PDF preview is off in Lite. Download this file to view it in a local application.".into(),
         ));
-        // PDFium only parses files that are declared as PDFs and start like one.
-        if !data.starts_with(b"%PDF-") {
-            return Err("This file does not look like a PDF. Download it to view locally.".into());
-        }
-        let data = Arc::new(data);
-        return crate::pdf_preview::render(data.clone(), 0, 200)
-            .await
-            .map(|page| Preview::Pdf(data, page));
     }
     if media.starts_with("image/") && media != "image/svg+xml" {
         if data.len() > 16 * 1024 * 1024 {
