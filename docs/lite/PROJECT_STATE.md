@@ -3,7 +3,7 @@
 - 基线日期：2026-12-15
 - 源码：`~/workspace/flectar-mail-lite/mail`，fork `djbadboy-56959566-qq-com/mail` main `60fe348`（= 上游 flectar/mail main，2026-12-15）
 - 分支：`lite`（精简改动只进此分支，main 保持跟随上游）
-- 定位：2026-12-15 改为公开版 DjMail Lite（基于 Flectar Mail 精简、非官方），源码与成品全放 soft 仓库 `djmail-lite/` 子目录，Release 只留最新版；mail 仓库 lite 分支保留作上游 fork 同步源。品牌集中 src/branding.rs
+- 定位：2026-12-15 改为公开版 Flectar Mail Lite（基于 Flectar Mail 精简、非官方），源码与成品全放 soft 仓库 `flectar-mail-lite/` 子目录，Release 只留最新版；mail 仓库 lite 分支保留作上游 fork 同步源。品牌集中 src/branding.rs
 - 平台：只做免安装 8 包（Win x64/arm64 ZIP、macOS Apple/Intel ZIP、Linux x64/arm64 AppImage、Android arm64 APK、iOS 未签名 IPA）
 
 ## 已确认规格（2026-12-15 样图 6 页）
@@ -39,4 +39,4 @@
   - C9 模板变量/签名图片未单独隐藏；后台模块（日历/通讯录/同步/AI）只藏入口、未深删、未证停后台同步。
 - 编译结果：本机编不出主 crate——flectar-mail lib 单个 rustc 内存超 6GB cell 上限，jobs=1、codegen-units 16/64、opt-level 0/1、cargo check 四种都 OOM SIGKILL（核心 crate 与全部依赖已编过，Slint UI 编译已过，修掉拼写行注释吃元素、语言数组长度两处真错误）。Lite 二进制大小未实测，禁止估算。下一步：推 lite 分支到 fork，用 GitHub Actions（16GB）编 8 包并实测大小。
 - 测试：主 crate 测试本机编不了未跑；core 子集见 CHANGELOG。
-- 2026-12-15 晚：lite 分支已推 mail 仓库；用户改主意全搬 soft 仓库公开，改名 DjMail Lite，编译改在 soft Actions，成品放 soft Release 只留最新版。
+- 2026-12-15 晚：lite 分支已推 mail 仓库；用户改主意全搬 soft 仓库公开，改名 Flectar Mail Lite，编译改在 soft Actions，成品放 soft Release 只留最新版。

@@ -3778,7 +3778,7 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint
 #: ui/tray.slint
 #: ui/views/onboarding-view.slint
-msgid "DjMail Lite"
+msgid "Flectar Mail Lite"
 msgstr ""
 
 #: ui/app.slint
