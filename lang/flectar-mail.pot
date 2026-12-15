@@ -866,6 +866,7 @@ msgstr[1] ""
 msgid "Open"
 msgstr ""
 
+#. Lite: AI cut
 #: ui/app.slint
 #: ui/components/rule-editor.slint
 #: ui/dialogs/settings-dialog.slint
@@ -3777,7 +3778,7 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint
 #: ui/tray.slint
 #: ui/views/onboarding-view.slint
-msgid "Flectar Mail"
+msgid "DjMail Lite"
 msgstr ""
 
 #: ui/app.slint
@@ -11533,14 +11534,6 @@ msgid "Signatures"
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
-msgid "OpenPGP"
-msgstr ""
-
-#: ui/dialogs/settings-dialog.slint
-msgid "Automatic replies"
-msgstr ""
-
-#: ui/dialogs/settings-dialog.slint
 msgid "Account name"
 msgstr ""
 
@@ -11988,6 +11981,7 @@ msgstr ""
 msgid "Mark as read or unread"
 msgstr ""
 
+#. Lite: AI cut
 #: ui/dialogs/settings-dialog.slint
 #: ui/views/mail-list-pane.slint
 #: ui/views/mail-reading-pane.slint
