@@ -108,6 +108,7 @@ export component ProductRail inherits Rectangle {
 
         calendar-item := ProductRailItem {
             label: @tr("Calendar");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/calendar.svg");
             filled-icon: @image-url("../icons/lucide/filled/calendar.svg");
             active: root.active-view == "calendar";
@@ -119,6 +120,7 @@ export component ProductRail inherits Rectangle {
 
         files-item := ProductRailItem {
             label: @tr("Files");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/files.svg");
             filled-icon: @image-url("../icons/lucide/filled/files.svg");
             active: root.active-view == "files";
@@ -130,6 +132,7 @@ export component ProductRail inherits Rectangle {
 
         contacts-item := ProductRailItem {
             label: @tr("Contacts");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/contacts.svg");
             filled-icon: @image-url("../icons/lucide/filled/contacts.svg");
             active: root.active-view == "contacts";
@@ -276,6 +279,7 @@ export component CompactProductNav inherits Rectangle {
         CompactProductNavItem {
             horizontal-stretch: 1;
             label: @tr("Calendar");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/calendar.svg");
             filled-icon: @image-url("../icons/lucide/filled/calendar.svg");
             active: root.active-view == "calendar";
@@ -288,6 +292,7 @@ export component CompactProductNav inherits Rectangle {
         CompactProductNavItem {
             horizontal-stretch: 1;
             label: @tr("Files");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/files.svg");
             filled-icon: @image-url("../icons/lucide/filled/files.svg");
             active: root.active-view == "files";
@@ -300,6 +305,7 @@ export component CompactProductNav inherits Rectangle {
         CompactProductNavItem {
             horizontal-stretch: 1;
             label: @tr("Contacts");
+            visible: false; // Lite: hidden entry
             outline-icon: @image-url("../icons/lucide/outline/contacts.svg");
             filled-icon: @image-url("../icons/lucide/filled/contacts.svg");
             active: root.active-view == "contacts";

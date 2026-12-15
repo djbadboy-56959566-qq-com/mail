@@ -162,6 +162,7 @@ mod tabs;
 mod tall_surface_tests;
 mod text_links;
 mod text_size;
+mod branding;
 mod theme;
 mod translation;
 mod tray;
@@ -2111,7 +2112,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         unix,
         not(any(mobile, target_os = "macos"))
     ))]
-    slint::set_xdg_app_id("com.flectar.mail")?;
+    slint::set_xdg_app_id(crate::branding::APP_ID)?;
 
     // Register the deterministic emoji face and the Han fallback before any
     // initial text is measured.

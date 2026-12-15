@@ -396,6 +396,7 @@ export component OnboardingView inherits Rectangle {
                         text: @tr("JMAP");
                         enabled: !root.account-setup-in-progress;
                         primary: root.account-protocol == "jmap";
+                        visible: false; // Lite C8: JMAP cut
                         clicked => { root.choose-protocol("jmap"); }
                     }
                 }

@@ -4394,7 +4394,8 @@ pub struct StartupPresentation {
     pub settings: Option<Settings>,
 }
 fn default_theme_preset() -> String {
-    "default".into()
+    // Lite: default popular green #22C55E.
+    "green".into()
 }
 
 fn default_preview_lines() -> u8 {

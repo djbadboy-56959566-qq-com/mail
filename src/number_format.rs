@@ -34,7 +34,7 @@ const ENGLISH_MONEY: Money = Money {
 };
 
 /// The bundled translations, so the language keeps a `'static` name.
-const LANGUAGES: [&str; 12] = crate::ui_language::UI_LANGUAGES;
+const LANGUAGES: [&str; 2] = crate::ui_language::UI_LANGUAGES;
 
 thread_local! {
     static GROUPING: Cell<Grouping> = const { Cell::new(ENGLISH) };

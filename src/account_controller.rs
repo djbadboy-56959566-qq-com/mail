@@ -80,8 +80,44 @@ fn gmail_mail_transport(address: &str, protocol: MailProtocol) -> Option<Account
     })
 }
 
+/// Lite domestic presets by address domain, filled in like Gmail's.
+fn domestic_mail_transport(address: &str, protocol: MailProtocol) -> Option<AccountConfig> {
+    use flectar_mail_core::accounts::providers;
+    let domain = mail_domain(address)?;
+    if protocol != MailProtocol::Imap {
+        return None;
+    }
+    let servers = match domain.to_ascii_lowercase().as_str() {
+        "qq.com" | "foxmail.com" => &providers::QQ,
+        "163.com" => &providers::NETEASE_163,
+        "126.com" => &providers::NETEASE_126,
+        "sina.com" | "sina.cn" => &providers::SINA,
+        "2925.com" => &providers::MAIL_2925,
+        _ => return None,
+    };
+    Some(AccountConfig {
+        id: 0,
+        email: address.trim().into(),
+        display_name: None,
+        name: None,
+        avatar_url: None,
+        provider: Provider::Generic,
+        auth_kind: flectar_mail_core::models::AuthKind::Password,
+        mail_protocol: MailProtocol::Imap,
+        username: String::new(),
+        jmap_url: String::new(),
+        jmap_account_id: None,
+        incoming_host: servers.incoming_host.into(),
+        incoming_port: servers.incoming_port,
+        smtp_host: servers.smtp_host.into(),
+        smtp_port: servers.smtp_port,
+        settings: flectar_mail_core::models::AccountSettings::new(servers.connection()),
+    })
+}
+
 /// The servers to fill in for a new manual account. The user's other
-/// accounts on the domain come first, then Gmail's for a Gmail address.
+/// accounts on the domain come first, then Gmail's for a Gmail address,
+/// then Lite's domestic presets.
 pub(super) fn suggested_mail_transport(
     configs: &[AccountConfig],
     address: &str,
@@ -90,6 +126,7 @@ pub(super) fn suggested_mail_transport(
     reusable_mail_transport(configs, address, protocol)
         .cloned()
         .or_else(|| gmail_mail_transport(address, protocol))
+        .or_else(|| domestic_mail_transport(address, protocol))
 }
 
 pub(super) struct AccountRemovalUpdate {
@@ -1166,6 +1203,28 @@ mod mail_transport_suggestion_tests {
         );
         assert!(suggested_mail_transport(&[], "someone@gmail.com", MailProtocol::Pop3).is_none());
         assert!(suggested_mail_transport(&[], "someone@gmail.co", MailProtocol::Imap).is_none());
+    }
+
+    #[test]
+    fn domestic_addresses_get_their_preset_servers() {
+        for (address, incoming, smtp) in [
+            ("someone@qq.com", "imap.qq.com", "smtp.qq.com"),
+            ("someone@163.com", "imap.163.com", "smtp.163.com"),
+            ("someone@126.com", "imap.126.com", "smtp.126.com"),
+            ("someone@sina.com", "imap.sina.com", "smtp.sina.com"),
+        ] {
+            let config = suggested_mail_transport(&[], address, MailProtocol::Imap).unwrap();
+            assert_eq!(config.incoming_host, incoming, "{address}");
+            assert_eq!(config.incoming_port, 993, "{address}");
+            assert_eq!(config.smtp_host, smtp, "{address}");
+            assert_eq!(config.smtp_port, 465, "{address}");
+            assert!(config.sends_mail(), "{address}");
+        }
+        // 2925 is receive-only until sending is paid for and filled in.
+        let config = suggested_mail_transport(&[], "someone@2925.com", MailProtocol::Imap).unwrap();
+        assert_eq!(config.incoming_host, "imap.2925.com");
+        assert!(!config.sends_mail());
+        assert!(suggested_mail_transport(&[], "someone@qq.com", MailProtocol::Pop3).is_none());
     }
 
     #[test]

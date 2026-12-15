@@ -10,16 +10,14 @@ use crate::translation::names;
 use crate::ui_message::{UiMessage, translated};
 
 /// The UI's languages, by their catalogs' names.
-pub(crate) const UI_LANGUAGES: [&str; 12] = [
-    "en", "da", "de", "es", "fr", "it", "ja", "nl", "pt_BR", "ru", "tr", "zh_Hans",
-];
+pub(crate) const UI_LANGUAGES: [&str; 2] = ["en", "zh_Hans"]; // Lite: Simplified Chinese + English only
 
 /// Catalogs Weblate is still translating, which the UI doesn't offer yet, so
 /// no language is listed under its own name while it's mostly English. One
 /// moves to [`UI_LANGUAGES`] once Weblate has it nearly complete. A code can
 /// be listed before Weblate's pull request brings its catalog.
 #[cfg(test)]
-const CATALOGS_IN_PROGRESS: [&str; 4] = ["cs", "ko", "pt", "zh_Hant"];
+const CATALOGS_IN_PROGRESS: [&str; 0] = [];
 
 /// A stored or synced preference as one of [`UI_LANGUAGES`], or "system".
 pub(crate) fn normalized_language_preference(language: &str) -> &'static str {
@@ -47,10 +45,6 @@ pub(crate) fn bundled_language_for_locale(locale: &str) -> Option<&'static str> 
             });
             (!is_traditional).then_some("zh_Hans")
         }
-        // Brazilian Portuguese serves every region while lang/pt is in
-        // progress, as Firefox's language negotiation matches a requested
-        // region to another one.
-        "pt" => Some("pt_BR"),
         language => UI_LANGUAGES.into_iter().find(|code| *code == language),
     }
 }
@@ -112,12 +106,12 @@ mod tests {
             assert_eq!(normalized_language_preference(code), code);
         }
         assert_eq!(normalized_language_preference("system"), "system");
-        assert_eq!(normalized_language_preference("ru-RU"), "ru");
-        assert_eq!(normalized_language_preference("ru_RU"), "ru");
+        assert_eq!(normalized_language_preference("ru-RU"), "system");
+        assert_eq!(normalized_language_preference("ru_RU"), "system");
         assert_eq!(normalized_language_preference("zh-Hans"), "zh_Hans");
         assert_eq!(normalized_language_preference("zh"), "zh_Hans");
-        assert_eq!(normalized_language_preference("pt-BR"), "pt_BR");
-        assert_eq!(normalized_language_preference("it-IT"), "it");
+        assert_eq!(normalized_language_preference("pt-BR"), "system");
+        assert_eq!(normalized_language_preference("it-IT"), "system");
         assert_eq!(normalized_language_preference("zh_TW"), "system");
         assert_eq!(normalized_language_preference("unknown"), "system");
         assert_eq!(normalized_language_preference(""), "system");
@@ -128,23 +122,23 @@ mod tests {
         for (locale, expected) in [
             ("en_US", Some("en")),
             ("en-GB", Some("en")),
-            ("es_MX.UTF-8", Some("es")),
-            ("tr-TR", Some("tr")),
-            ("ru", Some("ru")),
-            ("ru_RU.UTF-8", Some("ru")),
-            ("ru-RU", Some("ru")),
-            ("ru_UA", Some("ru")),
-            ("RU-ru", Some("ru")),
-            ("it-IT", Some("it")),
-            ("it_CH.UTF-8", Some("it")),
-            ("de-AT", Some("de")),
-            ("fr-CA", Some("fr")),
-            ("nl-BE", Some("nl")),
-            ("da-DK", Some("da")),
-            ("ja-JP", Some("ja")),
-            ("pt-BR", Some("pt_BR")),
-            ("pt_PT.UTF-8", Some("pt_BR")),
-            ("pt", Some("pt_BR")),
+            ("es_MX.UTF-8", None),
+            ("tr-TR", None),
+            ("ru", None),
+            ("ru_RU.UTF-8", None),
+            ("ru-RU", None),
+            ("ru_UA", None),
+            ("RU-ru", None),
+            ("it-IT", None),
+            ("it_CH.UTF-8", None),
+            ("de-AT", None),
+            ("fr-CA", None),
+            ("nl-BE", None),
+            ("da-DK", None),
+            ("ja-JP", None),
+            ("pt-BR", None),
+            ("pt_PT.UTF-8", None),
+            ("pt", None),
             ("zh", Some("zh_Hans")),
             ("zh_CN.UTF-8", Some("zh_Hans")),
             ("zh-Hans-CN", Some("zh_Hans")),
@@ -159,7 +153,7 @@ mod tests {
             ("POSIX", None),
             // Catalog names are not language subtags.
             ("zh_hans", Some("zh_Hans")),
-            ("pt_br", Some("pt_BR")),
+            ("pt_br", None),
         ] {
             assert_eq!(bundled_language_for_locale(locale), expected, "{locale}");
         }
@@ -168,10 +162,10 @@ mod tests {
     #[test]
     fn system_language_is_the_first_preferred_language_with_a_catalog() {
         let locales = |list: &[&str]| list.iter().map(|l| (*l).to_owned()).collect::<Vec<_>>();
-        assert_eq!(first_bundled(locales(&["it-IT", "en-US"])), "it");
-        assert_eq!(first_bundled(locales(&["uk-UA", "ru-RU", "en-US"])), "ru");
+        assert_eq!(first_bundled(locales(&["it-IT", "en-US"])), "en");
+        assert_eq!(first_bundled(locales(&["uk-UA", "ru-RU", "en-US"])), "en");
         assert_eq!(first_bundled(locales(&["en-US", "it-IT"])), "en");
-        assert_eq!(first_bundled(locales(&["zh-TW", "ja-JP"])), "ja");
+        assert_eq!(first_bundled(locales(&["zh-TW", "ja-JP"])), "en");
         assert_eq!(first_bundled(locales(&["ko-KR"])), "en");
         assert_eq!(first_bundled(locales(&[])), "en");
     }
@@ -231,34 +225,20 @@ mod tests {
             );
         }
 
-        // Italian chosen, with the UI in Italian.
-        slint::select_bundled_translation("it").unwrap();
-        show_choices(&app, "it");
+        // Simplified Chinese chosen, with the UI in English.
+        slint::select_bundled_translation("en").unwrap();
+        show_choices(&app, "zh_Hans");
         let list = |model: ModelRc<SharedString>| -> Vec<String> {
             model.iter().map(|value| value.to_string()).collect()
         };
         assert_eq!(
             list(app.get_language_choices()),
-            [
-                "Lingua di sistema",
-                "Dansk",
-                "Deutsch",
-                "English",
-                "Español",
-                "Français",
-                "Italiano",
-                "Nederlands",
-                "Português",
-                "Türkçe",
-                "Русский",
-                "日本語",
-                "简体中文",
-            ]
+            ["System language", "English", "简体中文"]
         );
         let codes = list(app.get_language_codes());
         assert_eq!(codes[0], "system");
         let index = usize::try_from(app.get_language_index()).unwrap();
-        assert_eq!(codes[index], "it");
+        assert_eq!(codes[index], "zh_Hans");
 
         // Following the system selects the first choice.
         slint::select_bundled_translation("en").unwrap();

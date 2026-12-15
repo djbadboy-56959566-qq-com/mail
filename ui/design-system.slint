@@ -182,10 +182,10 @@ export global AppTheme {
     // The rest of the semantic tokens are derived consistently, so adding a
     // component never expands the persisted theme schema.
     out property <color> light-primary: preset == "default" ? #0969da
-        : preset == "teal" ? #006b7a : preset == "green" ? #2f6f44
+        : preset == "teal" ? #006b7a : preset == "green" ? #22c55e
         : preset == "purple" ? #78418a : custom-light-primary;
     out property <color> dark-primary: preset == "default" ? #0969da
-        : preset == "teal" ? #006b7a : preset == "green" ? #2f6f44
+        : preset == "teal" ? #006b7a : preset == "green" ? #22c55e
         : preset == "purple" ? #78418a : custom-dark-primary;
     private property <color> themed-primary: dark ? dark-primary : light-primary;
     private property <color> themed-page-bg: preset == "teal" ? (dark ? #0b1519 : #edf5f7)

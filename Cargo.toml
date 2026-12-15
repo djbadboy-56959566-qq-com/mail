@@ -62,7 +62,8 @@ path = "src/desktop.rs"
 [features]
 # Desktop builds include both renderers. The saved runtime preference defaults
 # to CPU, which does not initialize WGPU. Minimal/mobile builds opt out below.
-default = ["remote-content", "gpu-renderer"]
+# Lite: CPU rendering only by default; gpu-renderer stays opt-in.
+default = ["remote-content"]
 gpu-renderer = [
     "dep:anyrender_vello",
     "dep:vello",

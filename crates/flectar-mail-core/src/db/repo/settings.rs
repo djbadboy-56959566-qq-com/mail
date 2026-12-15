@@ -59,7 +59,7 @@ mod tests {
         assert_eq!(d.compose_font, "default");
         assert_eq!(d.compose_text_size, "normal");
         assert_eq!(d.first_weekday, crate::models::FirstWeekday::Automatic);
-        assert_eq!(d.theme_preset, "default");
+        assert_eq!(d.theme_preset, "green");
         assert_eq!(
             d.message_appearance,
             crate::models::MessageAppearance::System
@@ -192,7 +192,7 @@ mod tests {
         assert!(s.single_key_shortcuts);
         assert_eq!(s.workspace_layout, "default");
         assert_eq!(s.first_weekday, crate::models::FirstWeekday::Automatic);
-        assert_eq!(s.theme_preset, "default");
+        assert_eq!(s.theme_preset, "green");
         assert_eq!(s.custom_theme, crate::models::CustomTheme::default());
         assert!(s.notifications_enabled);
         assert_eq!(s.sync_interval_minutes, 5);

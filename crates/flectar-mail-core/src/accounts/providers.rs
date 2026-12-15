@@ -31,6 +31,61 @@ pub const GMAIL: ProviderServers = ProviderServers {
     smtp_security: ConnectionSecurity::Tls,
 };
 
+/// Lite domestic presets: an authorization code is all the form still
+/// needs once the address's domain matches.
+pub const QQ: ProviderServers = ProviderServers {
+    mail_protocol: MailProtocol::Imap,
+    incoming_host: "imap.qq.com",
+    incoming_port: 993,
+    incoming_security: ConnectionSecurity::Tls,
+    smtp_host: "smtp.qq.com",
+    smtp_port: 465,
+    smtp_security: ConnectionSecurity::Tls,
+};
+
+pub const NETEASE_163: ProviderServers = ProviderServers {
+    mail_protocol: MailProtocol::Imap,
+    incoming_host: "imap.163.com",
+    incoming_port: 993,
+    incoming_security: ConnectionSecurity::Tls,
+    smtp_host: "smtp.163.com",
+    smtp_port: 465,
+    smtp_security: ConnectionSecurity::Tls,
+};
+
+pub const NETEASE_126: ProviderServers = ProviderServers {
+    mail_protocol: MailProtocol::Imap,
+    incoming_host: "imap.126.com",
+    incoming_port: 993,
+    incoming_security: ConnectionSecurity::Tls,
+    smtp_host: "smtp.126.com",
+    smtp_port: 465,
+    smtp_security: ConnectionSecurity::Tls,
+};
+
+pub const SINA: ProviderServers = ProviderServers {
+    mail_protocol: MailProtocol::Imap,
+    incoming_host: "imap.sina.com",
+    incoming_port: 993,
+    incoming_security: ConnectionSecurity::Tls,
+    smtp_host: "smtp.sina.com",
+    smtp_port: 465,
+    smtp_security: ConnectionSecurity::Tls,
+};
+
+/// 2925 sending is a paid extra, so Lite fills in receiving only: the
+/// empty SMTP host is what makes the account receive-only. The known SMTP
+/// server (smtp.2925.com:465) goes in by hand once sending is enabled.
+pub const MAIL_2925: ProviderServers = ProviderServers {
+    mail_protocol: MailProtocol::Imap,
+    incoming_host: "imap.2925.com",
+    incoming_port: 993,
+    incoming_security: ConnectionSecurity::Tls,
+    smtp_host: "",
+    smtp_port: 465,
+    smtp_security: ConnectionSecurity::Tls,
+};
+
 pub const MICROSOFT: ProviderServers = ProviderServers {
     mail_protocol: MailProtocol::Imap,
     incoming_host: "outlook.office365.com",

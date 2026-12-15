@@ -1219,6 +1219,9 @@ export component SettingsDialog inherits Rectangle {
     }
 
     pure function settings-section-visible(section: string) -> bool {
+        // Lite: official sync, contacts, AI, agents and paid services are cut.
+        if section == "Sync" || section == "Contacts" || section == "AI"
+            || section == "Agents" || section == "Services" { return false; }
         // No notifications on this platform: nothing to set.
         if section == "Notifications" && SystemNotifications.availability == "" { return false; }
         // Agents' apps run on computers; phones have none to connect.
@@ -2033,19 +2036,15 @@ export component SettingsDialog inherits Rectangle {
                                             }
                                         }
                                         Rectangle { height: 1px; background: root.border-subtle; }
-                                        Text { height: max(20px, self.preferred-height); text: @tr("Workspace layout"); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; }
+                                        Text { visible: false; height: max(20px, self.preferred-height); text: @tr("Workspace layout"); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; }
                                         HorizontalBox {
                                             padding: 0px;
                                             spacing: 8px;
-                                            WorkspaceLayoutChoice {
-                                                horizontal-stretch: 1; min-width: 0px;
-                                                name: @tr("Default");
+                                            WorkspaceLayoutChoice { visible: false; horizontal-stretch: 1; min-width: 0px; name: @tr("Default");
                                                 selected: root.workspace_layout == "default";
                                                 chosen => { root.workspace_layout = "default"; root.save_workspace_layout(root.workspace_layout); }
                                             }
-                                            WorkspaceLayoutChoice {
-                                                horizontal-stretch: 1; min-width: 0px;
-                                                name: @tr("Minimal"); minimal: true;
+                                            WorkspaceLayoutChoice { visible: false; horizontal-stretch: 1; min-width: 0px; name: @tr("Minimal"); minimal: true;
                                                 selected: root.workspace_layout == "minimal";
                                                 chosen => { root.workspace_layout = "minimal"; root.save_workspace_layout(root.workspace_layout); }
                                             }
@@ -2193,6 +2192,7 @@ export component SettingsDialog inherits Rectangle {
                                         }
                                         Rectangle { height: 1px; background: root.border-subtle; }
                                         SettingsSelectRow {
+                                            visible: false; // Lite C4: read receipts cut
                                             compact: root.compact;
                                             title: @tr("Read receipts");
                                             description: @tr("When a sender asks to be notified that you read their message. Always send still asks when a request looks unusual.");
@@ -2381,8 +2381,8 @@ export component SettingsDialog inherits Rectangle {
                                                 root.save_compose_in_window(checked);
                                             }
                                         }
-                                        if root.spelling_available : Rectangle { height: 1px; background: root.border-subtle; }
-                                        if root.spelling_available : SettingsSwitchRow {
+                                        if false && root.spelling_available : Rectangle { height: 1px; background: root.border-subtle; }
+                                        if false && root.spelling_available : SettingsSwitchRow {
                                             compact: root.compact;
                                             title: @tr("Check spelling");
                                             description: !root.spelling_installed && root.spelling_system == "windows"
@@ -2435,7 +2435,7 @@ export component SettingsDialog inherits Rectangle {
                                     }
                                 }
 
-                                if root.general-card-shown(11) : LargeFilesCard {
+                                if false : LargeFilesCard { // Lite C3: large-file links cut
                                     compact: root.compact;
                                     shown: root.settings_tab == "General";
                                     oauth-busy: root.oauth_in_progress || root.oauth_settings_saving || root.account_setup_in_progress;
@@ -3346,6 +3346,7 @@ export component SettingsDialog inherits Rectangle {
                                 font-size: TypeScale.secondary;
                             }
                             Rectangle {
+                                visible: false; // Lite C1: profiles cut
                                 height: profiles-toggle.y + profiles-toggle.height + (root.compact ? 18px : 16px);
                                 background: root.surface;
                                 border-radius: LayoutMetrics.container-radius;
@@ -3831,7 +3832,7 @@ export component SettingsDialog inherits Rectangle {
                                             width: min(self.preferred-width, parent.width - self.x - 16px);
                                             height: self.preferred-height;
                                             row-height: root.compact ? LayoutMetrics.touch-target : 36px;
-                                            labels: [@tr("General"), @tr("Signatures"), @tr("Composing"), @tr("OpenPGP"), @tr("Automatic replies")];
+                                            labels: [@tr("General"), @tr("Signatures"), @tr("Composing")]; // Lite: OpenPGP + auto-replies cut
                                             current: root.account-tab;
                                             chosen(index) => { root.account-tab = index; }
                                         }
@@ -3844,7 +3845,7 @@ export component SettingsDialog inherits Rectangle {
                                             section: !drop-target.mail-settings-shown ? ""
                                                 : root.account-tab == 1 ? "signatures"
                                                 : root.account-tab == 2 ? "composing"
-                                                : root.account-tab == 3 ? "openpgp" : "replies";
+                                                : "";
                                             compact: root.compact;
                                             loaded: drop-target.mail-settings-loaded;
                                             title-color: root.body-text;
@@ -4450,7 +4451,7 @@ export component SettingsDialog inherits Rectangle {
                                     width: root.compact ? parent.width - 40px : max(264px, self.preferred-width);
                                     height: 32px;
                                     spacing: 8px;
-                                    Button { min-width: max(64px, self.content-width); text: @tr("Import"); icon: @image-url("../icons/lucide/outline/download.svg"); has-icon: true; clicked => { root.import_accounts(); } }
+                                    Button { visible: false; min-width: max(64px, self.content-width); text: @tr("Import"); icon: @image-url("../icons/lucide/outline/download.svg"); has-icon: true; clicked => { root.import_accounts(); } }
                                     Button { min-width: max(64px, self.content-width); text: @tr("Export"); icon: @image-url("../icons/lucide/outline/download.svg"); has-icon: true; primary: true; enabled: root.connected_accounts.length > 0; clicked => { root.export_account_backup(); } }
                                 }
                             }
@@ -4834,7 +4835,7 @@ export component SettingsDialog inherits Rectangle {
                                     y: 104px;
                                     width: parent.width - 40px;
                                     height: max(28px, self.preferred-height);
-                                    text: @tr("Flectar Mail");
+                                    text: @tr("Flectar Mail Lite");
                                     color: root.title-color;
                                     font-size: TypeScale.display-large;
                                     font-weight: 600;
