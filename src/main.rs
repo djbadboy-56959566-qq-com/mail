@@ -67,6 +67,7 @@ mod kept_messages;
 mod keyboard_keys;
 mod latest_load;
 mod link_cleaning;
+mod lite;
 mod link_services;
 mod link_warning;
 mod mail;
@@ -5786,6 +5787,11 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     mail_rules::core_ready(&startup_runtime, core.file_core());
                     network::watch_metered(core.file_core(), app.as_weak(), &startup_runtime);
                     translation::core_ready(core.file_core());
+                    lite::core_ready(
+                        &startup_runtime,
+                        core.file_core(),
+                        &startup_paths_for_ui.data_dir,
+                    );
                     ai_features::core_ready();
                     if !startup_benchmark_disable_background {
                         core.notify_ui_ready();
@@ -7557,6 +7563,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     });
 
     register_settings_preference_callbacks(&app, &state, &runtime);
+    lite::register(&app, &state, &runtime, &platform.paths.data_dir);
     settings_controller::register_update_callbacks(
         &app,
         &state,
@@ -7761,6 +7768,39 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                 return;
             };
             app.set_sync_status(progress);
+            // Lite: the account form's proxy choice lands on the account.
+            let proxy = match app.get_account_proxy_mode() {
+                1 => flectar_mail_core::net::proxy::AccountProxy::Direct,
+                2 => {
+                    let host = app.get_account_proxy_host().trim().to_owned();
+                    let Some(proxy_port) = port(&app.get_account_proxy_port()) else {
+                        app.set_sync_status(UiMessage::plain(
+                            "Proxy port must be between 1 and 65535.",
+                        ));
+                        return;
+                    };
+                    if host.is_empty() {
+                        app.set_sync_status(UiMessage::plain("Enter the proxy server."));
+                        return;
+                    }
+                    flectar_mail_core::net::proxy::AccountProxy::Own(
+                        flectar_mail_core::net::proxy::ManualProxy {
+                            kind: if app.get_account_proxy_kind() == 1 {
+                                flectar_mail_core::net::proxy::ProxyKind::Http
+                            } else {
+                                flectar_mail_core::net::proxy::ProxyKind::Socks5
+                            },
+                            host,
+                            port: proxy_port,
+                            user: app.get_account_proxy_user().trim().to_owned(),
+                            bypass: String::new(),
+                        },
+                    )
+                }
+                _ => flectar_mail_core::net::proxy::AccountProxy::App,
+            };
+            let proxy_password = Some(app.get_account_proxy_password().to_string())
+                .filter(|password| !password.is_empty());
             let args = AddPasswordAccountArgs {
                 email: email.to_string(),
                 display_name: None,
@@ -7785,6 +7825,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     smtp_login,
                     smtp_username: Some(app.get_smtp_username().trim().to_owned())
                         .filter(|username| !username.is_empty()),
+                    proxy,
                     ..MailConnectionSettings::new(incoming_security, smtp_security)
                 },
             };
@@ -7793,6 +7834,19 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             runtime_for_account.spawn(async move {
                 let update = match core.add_password_account(args).await {
                     Ok(account) => {
+                        // The proxy password goes to the keyring, never
+                        // into settings JSON.
+                        if proxy_password.is_some() {
+                            let _ = core
+                                .file_core()
+                                .lite_store_account_secrets(
+                                    account.id,
+                                    None,
+                                    None,
+                                    proxy_password,
+                                )
+                                .await;
+                        }
                         // The account actor starts its first sync as soon as it
                         // is created. Waiting for that potentially enormous
                         // mailbox here would only hold the setup UI hostage.

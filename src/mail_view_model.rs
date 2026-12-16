@@ -1263,13 +1263,15 @@ pub(super) fn make_rows<M: std::borrow::Borrow<MailMessage>>(
                     .map(spelled)
                     .unwrap_or_default()
                     .into(),
-                // Lite: mail about a deadline, a renewal, or a bill is
-                // pinned above the list with this word as a red tag.
-                keyword_tag: ["到期", "续期", "账单"]
-                    .into_iter()
-                    .find(|word| email.subject.contains(word) || email.preview.contains(word))
-                    .unwrap_or_default()
-                    .into(),
+                // Lite: mail carrying a keyword (Settings → System) is
+                // pinned above the list with that word as a red tag,
+                // for accounts with keyword pinning on.
+                keyword_tag: crate::lite::keyword_tag(
+                    email.account_id,
+                    &email.subject,
+                    &email.preview,
+                )
+                .into(),
                 attachment: email
                     .first_attachment
                     .as_ref()

@@ -911,9 +911,12 @@ export component MailReadingPane inherits FocusScope {
     private property <length> attachment-detail-line: max(17px, attachment-detail-probe.preferred-height);
     private property <length> attachment-card-height: 5px + root.attachment-name-line + root.attachment-detail-line;
     private property <length> attachment-section-height: MailAttachments.rows.length > 0
-        // 8px top padding and the heading, then each row (card + 4px) with
+        // 8px top padding and the heading, the Lite auto-download note
+        // under it when there is one, then each row (card + 4px) with
         // the layout's 6px spacing before it.
-        ? 8px + root.attachment-heading-line + MailAttachments.rows.length * (root.attachment-card-height + 10px)
+        ? 8px + root.attachment-heading-line
+            + (MailAttachments.auto-download-note != "" ? root.attachment-detail-line + 6px : 0px)
+            + MailAttachments.rows.length * (root.attachment-card-height + 10px)
         : 0px;
     // The read receipts that came back for a message the user sent follow
     // its attachments, one line each and a button past three.
@@ -2694,9 +2697,8 @@ export component MailReadingPane inherits FocusScope {
                                             // share its vertical scroll and appear only after
                                             // the rendered body has passed through the viewport.
                                             // Lite: the "downloaded automatically" note
-                                            // belongs under this heading once attachment
-                                            // auto-download exists (stage 2); no note is
-                                            // shown until then.
+                                            // under this heading, when this message's
+                                            // attachments were saved on arrival.
                                             if MailAttachments.rows.length > 0 : VerticalBox {
                                                 x: -email-scroll.content-x + root.message-card-inset + root.message-card-border-width + root.card-padding;
                                                 y: root.message-body-y + root.attachment-flow-y;
@@ -2710,6 +2712,13 @@ export component MailReadingPane inherits FocusScope {
                                                     text: @tr("Attachments");
                                                     color: root.heading;
                                                     font-weight: 600;
+                                                }
+                                                if MailAttachments.auto-download-note != "" : Text {
+                                                    height: root.attachment-detail-line;
+                                                    text: MailAttachments.auto-download-note;
+                                                    color: root.secondary-text;
+                                                    font-size: TypeScale.caption;
+                                                    overflow: elide;
                                                 }
                                                 for attachment in MailAttachments.rows : HorizontalBox {
                                                     width: parent.width;

@@ -51,6 +51,12 @@ export component OnboardingView inherits Rectangle {
     in-out property <string> smtp-login: "automatic";
     in-out property <string> smtp-username;
     in-out property <string> smtp-password;
+    in-out property <int> account-proxy-mode: 0;
+    in-out property <int> account-proxy-kind: 0;
+    in-out property <string> account-proxy-host;
+    in-out property <string> account-proxy-port;
+    in-out property <string> account-proxy-user;
+    in-out property <string> account-proxy-password;
     private property <bool> advanced-open: false;
     in-out property <string> account-username;
     in property <string> status: "";
@@ -511,6 +517,12 @@ export component OnboardingView inherits Rectangle {
                     smtp-login <=> root.smtp-login;
                     smtp-username <=> root.smtp-username;
                     smtp-password <=> root.smtp-password;
+                    proxy-mode <=> root.account-proxy-mode;
+                    proxy-kind <=> root.account-proxy-kind;
+                    proxy-host <=> root.account-proxy-host;
+                    proxy-port <=> root.account-proxy-port;
+                    proxy-user <=> root.account-proxy-user;
+                    proxy-password <=> root.account-proxy-password;
                     enabled: !root.account-setup-in-progress;
                 }
                 Rectangle { height: 2px; }

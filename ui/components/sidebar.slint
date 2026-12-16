@@ -12,6 +12,7 @@ import { LayoutMetrics, MailIconPalette, MotionSettings } from "../design-system
 import { LocalMailUi } from "../local-mail.slint";
 import { SavedSearchUi } from "../saved-searches.slint";
 import { Updates } from "../updates.slint";
+import { LiteUi } from "../lite.slint";
 import { TypeScale } from "../typography.slint";
 
 // The profile switcher across a sidebar, as tall as its buttons.
@@ -919,10 +920,35 @@ export component MailSidebar inherits CollapsibleWorkspaceSidebar {
             }
         }
 
+        // Lite: the WebDAV sync status, directly above the add-account
+        // button. It says the last sync time, that sync is not set up,
+        // or why the last attempt failed (src/lite.rs keeps it true).
+        HorizontalLayout {
+            spacing: 6px;
+            padding-left: 4px;
+            padding-right: 4px;
+            Rectangle {
+                width: 8px;
+                height: 8px;
+                y: (parent.height - self.height) / 2;
+                border-radius: 4px;
+                background: LiteUi.webdav-sidebar-kind == "ok" ? #22c55e
+                    : LiteUi.webdav-sidebar-kind == "error" ? #ef4444
+                    : LiteUi.webdav-sidebar-kind == "syncing" ? #eab308
+                    : root.muted-color;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: LiteUi.webdav-sidebar-status;
+                color: root.muted-color;
+                font-size: TypeScale.caption;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+        }
+
         // Lite: adding an account, under the account list. It opens
-        // Settings on Accounts, where the provider presets are. The
-        // WebDAV sync status line belongs directly above this button
-        // (stage 2); nothing is shown for it until sync exists.
+        // Settings on Accounts, where the provider presets are.
         Button {
             height: LayoutMetrics.sidebar-action-height;
             horizontal-stretch: 1;
