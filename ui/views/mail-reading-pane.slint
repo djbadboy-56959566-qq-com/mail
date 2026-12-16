@@ -2693,6 +2693,10 @@ export component MailReadingPane inherits FocusScope {
                                             // Attachments belong to the message document. They
                                             // share its vertical scroll and appear only after
                                             // the rendered body has passed through the viewport.
+                                            // Lite: the "downloaded automatically" note
+                                            // belongs under this heading once attachment
+                                            // auto-download exists (stage 2); no note is
+                                            // shown until then.
                                             if MailAttachments.rows.length > 0 : VerticalBox {
                                                 x: -email-scroll.content-x + root.message-card-inset + root.message-card-border-width + root.card-padding;
                                                 y: root.message-body-y + root.attachment-flow-y;

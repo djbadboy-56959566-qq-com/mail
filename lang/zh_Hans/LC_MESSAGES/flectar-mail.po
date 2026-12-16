@@ -13498,3 +13498,59 @@ msgstr "最大化"
 
 #~ msgid "Reload mail"
 #~ msgstr "重新加载邮件"
+
+#: ui/components/provider-presets.slint
+msgid "Domestic mailboxes"
+msgstr "国内邮箱"
+
+#: ui/components/provider-presets.slint
+msgid "QQ Mail"
+msgstr "QQ邮箱"
+
+#: ui/components/provider-presets.slint
+msgid "163 Mail"
+msgstr "163邮箱"
+
+#: ui/components/provider-presets.slint
+msgid "126 Mail"
+msgstr "126邮箱"
+
+#: ui/components/provider-presets.slint
+msgid "Sina Mail"
+msgstr "新浪邮箱"
+
+#: ui/components/provider-presets.slint
+msgid "2925 Mail · receive only"
+msgstr "2925邮箱 · 仅收信"
+
+#: ui/components/provider-presets.slint
+msgid "Custom domain"
+msgstr "自建域名"
+
+#: ui/dialogs/settings-dialog.slint ui/views/onboarding-view.slint
+msgid "Authorization code"
+msgstr "授权码"
+
+#: ui/dialogs/settings-dialog.slint
+msgid "Test and add"
+msgstr "测试并添加"
+
+#: ui/dialogs/settings-dialog.slint
+msgid "2925 Mail receives only by default. Enter your address and authorization code; the server is filled in."
+msgstr "2925邮箱默认仅收信。填写邮箱地址和授权码即可，服务器已自动填好。"
+
+#: ui/dialogs/settings-dialog.slint
+msgid "Enter your address and authorization code; the servers are filled in."
+msgstr "填写邮箱地址和授权码即可，收发服务器已自动填好。"
+
+#: ui/dialogs/settings-dialog.slint
+msgid "For a mailbox on your own domain: enter its address, authorization code and servers."
+msgstr "自建域名邮箱：填写邮箱地址、授权码和收发服务器。"
+
+#: ui/components/mail-security-fields.slint
+msgid "Account proxy"
+msgstr "账号代理"
+
+#: ui/components/mail-security-fields.slint
+msgid "After adding, give this account its own proxy in Settings → Network, or let it follow the app's proxy."
+msgstr "添加后可在「设置 → 网络」里为这个账号单独设置代理，也可以让它跟随应用代理。"

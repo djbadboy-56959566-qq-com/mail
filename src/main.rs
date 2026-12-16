@@ -1,3 +1,4 @@
+mod account_color;
 mod account_controller;
 mod account_discovery;
 mod account_mail_preferences;
@@ -648,13 +649,28 @@ struct UiTaskUpdate {
     finishes_oauth: bool,
 }
 
-#[derive(Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, Eq)]
 struct AccountPresentationSettings {
     profiles: Vec<MailProfile>,
     /// The profile whose accounts the mail view shows.
     active_profile: Option<String>,
     show_markers: bool,
     account_colors: HashMap<String, String>,
+    /// Lite: each account's default color by provider family and order
+    /// (src/account_color.rs), refreshed with the account list. Not
+    /// saved; a color in `account_colors` always wins over it.
+    default_colors: HashMap<i64, (u8, u8, u8)>,
+}
+
+// The saved fields only: `default_colors` is derived from the account
+// list, so it must not make the settings look changed.
+impl PartialEq for AccountPresentationSettings {
+    fn eq(&self, other: &Self) -> bool {
+        self.profiles == other.profiles
+            && self.active_profile == other.active_profile
+            && self.show_markers == other.show_markers
+            && self.account_colors == other.account_colors
+    }
 }
 
 impl AccountPresentationSettings {
@@ -664,6 +680,7 @@ impl AccountPresentationSettings {
             active_profile: settings.active_mail_profile.clone(),
             show_markers: settings.show_account_badges,
             account_colors: settings.account_colors.clone(),
+            default_colors: HashMap::new(),
         }
     }
 
@@ -692,16 +709,24 @@ impl AccountPresentationSettings {
     }
 
     fn marker_color(&self, account_id: i64) -> slint::Color {
+        // A color picked for the account itself first, so neither a
+        // profile nor the provider default ever covers it; then the
+        // profile's, then Lite's provider-family shade.
         let configured = self
-            .profile(account_id)
-            .map(|profile| profile.color.as_str())
+            .account_colors
+            .get(&account_id.to_string())
+            .map(String::as_str)
             .or_else(|| {
-                self.account_colors
-                    .get(&account_id.to_string())
-                    .map(String::as_str)
+                self.profile(account_id)
+                    .map(|profile| profile.color.as_str())
             });
         configured
             .and_then(parse_marker_color)
+            .or_else(|| {
+                self.default_colors
+                    .get(&account_id)
+                    .map(|&(red, green, blue)| slint::Color::from_rgb_u8(red, green, blue))
+            })
             .unwrap_or_else(|| fallback_account_color(account_id))
     }
 
@@ -718,6 +743,7 @@ impl AccountPresentationSettings {
             self.active_profile = None;
         }
         self.account_colors.remove(&account_id.to_string());
+        self.default_colors.remove(&account_id);
     }
 }
 
@@ -1704,10 +1730,24 @@ impl InboxState {
     /// stay visible, in which case the caller must reload the message list.
     #[must_use]
     fn set_connected_accounts(&mut self, accounts: Vec<Account>) -> bool {
+        // Lite: default account colors follow provider and this order.
+        self.account_presentation.default_colors = account_color::default_colors(
+            accounts
+                .iter()
+                .map(|account| (account.id, account.email.as_str(), account.provider.as_str())),
+        );
         self.connected_accounts = accounts;
         let previous = self.scope;
         self.set_scope(previous);
         self.scope != previous
+    }
+
+    /// Take the presentation settings from `settings`, keeping the
+    /// default account colors the current account list gives.
+    fn replace_account_presentation(&mut self, settings: &Settings) {
+        let default_colors = std::mem::take(&mut self.account_presentation.default_colors);
+        self.account_presentation = AccountPresentationSettings::from_settings(settings);
+        self.account_presentation.default_colors = default_colors;
     }
 
     fn queue_warm_start_update(&self) {
@@ -4504,9 +4544,16 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                             .open_section(&mut state.collapsed_sidebar_sections, &key);
                     }
                 }
-                // Clicking an account expands it, shuts the others
-                // (accordion), and opens its inbox. Mail kept on this
-                // device has no inbox scope of its own, so it only expands.
+                // Clicking a shut account expands it, shuts the others
+                // (accordion), and opens its inbox. Clicking the open
+                // account shuts it again and stays where it is. Mail kept
+                // on this device has no inbox scope of its own, so it
+                // only expands and shuts.
+                Some(account_id) if !open => {
+                    state
+                        .collapsed_sidebar_sections
+                        .insert(key.to_string());
+                }
                 Some(account_id) => {
                     for mailbox in state.mailboxes.iter().filter(|mailbox| mailbox.is_account) {
                         if mailbox.account_id != account_id {
@@ -5611,8 +5658,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         // The first page already shows the saved profile's
                         // accounts; the scope and sidebar follow them too.
                         if let Some(settings) = settings.as_ref() {
-                            state.account_presentation =
-                                AccountPresentationSettings::from_settings(settings);
+                            state.replace_account_presentation(settings);
                         }
                         let _ = state.sync_profile_accounts();
                         // The startup scope was already validated for these
@@ -6245,6 +6291,20 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
 
     app.on_make_account_transfer(DataTransfer::from);
     app.on_read_account_transfer(|data| data.plain_text().unwrap_or_default());
+
+    // Lite: the sidebar's account drag shares Settings' transfer and
+    // reorder path, so both lists save and show the same order.
+    app.global::<AccountDragApi>()
+        .on_make_transfer(DataTransfer::from);
+    app.global::<AccountDragApi>()
+        .on_read_transfer(|data| data.plain_text().unwrap_or_default());
+    let app_weak_for_sidebar_drag = app.as_weak();
+    app.global::<AccountDragApi>()
+        .on_reorder(move |source, target, after| {
+            if let Some(app) = app_weak_for_sidebar_drag.upgrade() {
+                app.invoke_reorder_account(source, target, after);
+            }
+        });
 
     let app_weak = app.as_weak();
     let state_for_account_order = Rc::clone(&state);

@@ -630,6 +630,10 @@ export component MailSidebar inherits CollapsibleWorkspaceSidebar {
                         has-avatar-image: entry.mailbox.has_avatar;
                         has-avatar: !self.local;
                         avatar-tone: entry.mailbox.avatar_tone;
+                        avatar-color: entry.mailbox.color;
+                        has-avatar-color: entry.mailbox.has_custom_color;
+                        account-id: entry.mailbox.account_id;
+                        draggable-account: !self.local && !root.touch-mode;
                         count: entry.mailbox.count;
                         icon: @image-url("../icons/lucide/filled/folders.svg");
                         sidebar-background: root.background-color;
@@ -913,6 +917,20 @@ export component MailSidebar inherits CollapsibleWorkspaceSidebar {
                 content-height: mailbox-scroll.content-height;
                 visible-height: mailbox-scroll.visible-height;
             }
+        }
+
+        // Lite: adding an account, under the account list. It opens
+        // Settings on Accounts, where the provider presets are. The
+        // WebDAV sync status line belongs directly above this button
+        // (stage 2); nothing is shown for it until sync exists.
+        Button {
+            height: LayoutMetrics.sidebar-action-height;
+            horizontal-stretch: 1;
+            text: @tr("Add account");
+            icon: @image-url("../icons/lucide/outline/plus.svg");
+            has-icon: true;
+            primary: false;
+            clicked => { root.manage-accounts(); }
         }
 
         if Updates.offered && Updates.enabled && Updates.version != "" && !Updates.dismissed : VerticalLayout {

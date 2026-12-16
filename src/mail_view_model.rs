@@ -2429,6 +2429,7 @@ mod tests {
             active_profile: None,
             show_markers: true,
             account_colors: HashMap::new(),
+            default_colors: HashMap::new(),
         };
 
         let rows = make_rows(

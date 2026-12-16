@@ -270,6 +270,25 @@ export component MailAdvancedFields inherits VerticalBox {
                 }
             }
         }
+        // Lite: each account can use its own proxy; that choice lives in
+        // Settings → Network once the account exists, and is named here
+        // so it can be found from the add-account flow.
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: @tr("Account proxy");
+                color: AppTheme.heading;
+                font-size: TypeScale.secondary;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: @tr("After adding, give this account its own proxy in Settings → Network, or let it follow the app's proxy.");
+                color: AppTheme.secondary;
+                font-size: TypeScale.caption;
+                wrap: word-wrap;
+            }
+        }
         HorizontalBox {
             height: 58px;
             min-width: 0px;
