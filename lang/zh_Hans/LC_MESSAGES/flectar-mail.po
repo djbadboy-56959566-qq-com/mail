@@ -1625,6 +1625,9 @@ msgstr "已复制选中文本"
 msgid "Copied email text"
 msgstr "已复制邮件正文"
 
+msgid "Copied translation"
+msgstr "已复制译文"
+
 #: ui/app.slint:533
 msgid "Copied link"
 msgstr "已复制链接"

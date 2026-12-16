@@ -4213,7 +4213,8 @@ pub struct TranslationSettings {
     /// or "" while none is set up.
     pub service: String,
     /// The language messages are translated into, as a language tag such as
-    /// "de" or "pt-BR". "" follows the app's language.
+    /// "zh-Hans" or "pt-BR". Lite defaults to Simplified Chinese; "" (saved
+    /// by an older version) means the same.
     pub target: String,
     /// Offer to translate a message in a language the user doesn't read.
     pub offer: bool,
@@ -4232,7 +4233,7 @@ impl Default for TranslationSettings {
     fn default() -> Self {
         TranslationSettings {
             service: String::new(),
-            target: String::new(),
+            target: "zh-Hans".to_owned(),
             offer: true,
             always: Vec::new(),
             never: Vec::new(),
